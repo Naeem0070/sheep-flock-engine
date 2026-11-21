@@ -19,48 +19,22 @@ export default function SalesPage() {
   const [activeInvoice, setActiveInvoice] = useState<ZATCAInvoice | null>(null);
 
   const selectedAnimal = mockAnimals.find((a) => a.id === selectedAnimalId) || mockAnimals[0];
-  const weightKg = selectedAnimal.current_weight_kg || 45.0;
+  const weightKg = selectedAnimal?.current_weight_kg || 45.0;
   const subtotal = Math.round(weightKg * pricePerKg);
   const vat = Math.round(subtotal * 0.15);
   const total = subtotal + vat;
 
-  const [saleOrders, setSaleOrders] = useState<SaleOrder[]>([
-    {
-      id: 'so-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      order_number: 'SO-2026-0042',
-      customer_name: 'شركة مطاعم ومطابخ نجد',
-      order_date: '2026-11-20 15:30',
-      order_type: 'LIVE_HEAD_SALE',
-      status: 'COMPLETED',
-      subtotal_sar: 12825.0,
-      vat_rate_pct: 15.0,
-      vat_amount_sar: 1923.75,
-      total_amount_sar: 14748.75,
-      payment_method: 'BANK_TRANSFER',
-      notes: 'شراء 10 رؤوس خراف نعيمي تسمين معتمد بالفاتورة الضريبية ZATCA',
-    },
-  ]);
+  const [saleOrders, setSaleOrders] = useState<SaleOrder[]>([]);
 
-  const [adahiReservations] = useState<AdahiReservation[]>([
-    {
-      id: 'adh-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      reservation_code: 'ADAHI-1448-001',
-      customer_name: 'سليمان الراجحي',
-      customer_phone: '0555551234',
-      animal_tag: 'SA-RYN-00101',
-      sacrifice_season_year: 2026,
-      target_delivery_day: 'اليوم الأول لعيد الأضحى',
-      packaging_preferences: 'تقطيع ثلاجة أرباع في أكياس مفرغة من الهواء',
-      deposit_amount_sar: 500,
-      total_agreed_price_sar: 1850,
-      status: 'CONFIRMED',
-    },
-  ]);
+  const [adahiReservations] = useState<AdahiReservation[]>([]);
 
   const handleCheckout = (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (!selectedAnimal) {
+      alert('الرجاء اختيار رأس للبيع أولاً بعد إضافة مواشي للقطيع.');
+      return;
+    }
 
     // Check if animal is under drug withdrawal
     if (selectedAnimal.health_status === 'WITHDRAWAL_RESTRICTED') {
@@ -130,11 +104,13 @@ export default function SalesPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          <Link href={`/trace/${selectedAnimal.tag_id}`}>
-            <Button variant="outline" size="sm" className="text-xs">
-              🔍 استعراض جواز التتبع (Farm-to-Fork)
-            </Button>
-          </Link>
+          {selectedAnimal && (
+            <Link href={`/trace/${selectedAnimal.tag_id}`}>
+              <Button variant="outline" size="sm" className="text-xs">
+                🔍 استعراض جواز التتبع (Farm-to-Fork)
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
 
@@ -196,29 +172,39 @@ export default function SalesPage() {
                       onChange={(e) => setSelectedAnimalId(e.target.value)}
                       className="w-full p-2.5 border rounded-lg bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500"
                     >
-                      {mockAnimals.map((a) => (
-                        <option key={a.id} value={a.id}>
-                          🏷️ {a.tag_id} - {a.name || 'خروف'} ({a.breed?.name_ar || 'نعيمي'}) - الوزن: {a.current_weight_kg} كغ
-                        </option>
-                      ))}
+                      {mockAnimals.length === 0 ? (
+                        <option value="">لا توجد رؤوس جاهزة للبيع حالياً</option>
+                      ) : (
+                        mockAnimals.map((a) => (
+                          <option key={a.id} value={a.id}>
+                            🏷️ {a.tag_id} - {a.name || 'خروف'} ({a.breed?.name_ar || 'نعيمي'}) - الوزن: {a.current_weight_kg} كغ
+                          </option>
+                        ))
+                      )}
                     </select>
                   </div>
 
                   {/* Animal Status / Withdrawal Alert */}
-                  {selectedAnimal.health_status === 'WITHDRAWAL_RESTRICTED' ? (
-                    <div className="p-3 bg-rose-50 border-2 border-rose-500 rounded-lg text-rose-900 flex items-center justify-between">
-                      <div>
-                        <span className="font-extrabold text-sm block">🚫 تحذير أمان حيوي: الرأس مقفل للتحريم الدوائي</span>
-                        <span className="text-[11px] text-rose-700">
-                          ينتهي التحريم بتاريخ {selectedAnimal.passport_data?.withdrawal_end_date || '2026-12-05'}.
-                        </span>
+                  {selectedAnimal ? (
+                    selectedAnimal.health_status === 'WITHDRAWAL_RESTRICTED' ? (
+                      <div className="p-3 bg-rose-50 border-2 border-rose-500 rounded-lg text-rose-900 flex items-center justify-between">
+                        <div>
+                          <span className="font-extrabold text-sm block">🚫 تحذير أمان حيوي: الرأس مقفل للتحريم الدوائي</span>
+                          <span className="text-[11px] text-rose-700">
+                            ينتهي التحريم بتاريخ {selectedAnimal.passport_data?.withdrawal_end_date || '2026-12-05'}.
+                          </span>
+                        </div>
+                        <Badge variant="destructive">ممنوع البيع</Badge>
                       </div>
-                      <Badge variant="destructive">ممنوع البيع</Badge>
-                    </div>
+                    ) : (
+                      <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 flex justify-between items-center">
+                        <span>✓ الرأس سليم ومفحوص بيطرياً ومجاز للبيع والذبح الآدمي</span>
+                        <Badge variant="success" className="text-[10px]">جاهز للبيع</Badge>
+                      </div>
+                    )
                   ) : (
-                    <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-lg text-emerald-900 flex justify-between items-center">
-                      <span>✓ الرأس سليم ومفحوص بيطرياً ومجاز للبيع والذبح الآدمي</span>
-                      <Badge variant="success" className="text-[10px]">جاهز للبيع</Badge>
+                    <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-slate-500 text-xs text-center">
+                      قم بإضافة رؤوس إلى القطيع أولاً لتفعيل أمر البيع
                     </div>
                   )}
 
@@ -269,7 +255,7 @@ export default function SalesPage() {
 
                   <Button
                     type="submit"
-                    disabled={selectedAnimal.health_status === 'WITHDRAWAL_RESTRICTED'}
+                    disabled={!selectedAnimal || selectedAnimal.health_status === 'WITHDRAWAL_RESTRICTED'}
                     className="w-full bg-emerald-600 hover:bg-emerald-700 text-sm font-bold h-11"
                   >
                     💳 إتمام البيع وإصدار فاتورة ZATCA الضريبية ({total.toLocaleString()} ر.س)
@@ -357,7 +343,14 @@ export default function SalesPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {saleOrders.map((so) => (
+                  {saleOrders.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="p-8 text-center text-slate-400">
+                        لا توجد فواتير أو أوامر بيع مسجلة حالياً
+                      </td>
+                    </tr>
+                  ) : (
+                    saleOrders.map((so) => (
                     <tr key={so.id} className="hover:bg-slate-50">
                       <td className="p-3 font-mono font-bold text-slate-900">{so.order_number}</td>
                       <td className="p-3 font-bold text-slate-800">{so.customer_name}</td>
@@ -375,7 +368,7 @@ export default function SalesPage() {
                         <Badge variant="success" className="text-[10px]">مكتمل ومعتمد ✓</Badge>
                       </td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>
@@ -406,7 +399,14 @@ export default function SalesPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {adahiReservations.map((adh) => (
+                  {adahiReservations.length === 0 ? (
+                    <tr>
+                      <td colSpan={9} className="p-8 text-center text-slate-400">
+                        لا توجد صكوك أو حجوزات أضاحي مسجلة حالياً
+                      </td>
+                    </tr>
+                  ) : (
+                    adahiReservations.map((adh) => (
                     <tr key={adh.id} className="hover:bg-slate-50">
                       <td className="p-3 font-mono font-bold text-slate-900">{adh.reservation_code}</td>
                       <td className="p-3 font-bold text-slate-800">{adh.customer_name}</td>
@@ -420,7 +420,7 @@ export default function SalesPage() {
                         <Badge variant="success" className="text-[10px]">مؤكد ومحجوز ✓</Badge>
                       </td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>

@@ -44,7 +44,7 @@ const navSections: { title: string; items: NavItem[] }[] = [
   {
     title: "القطيع والعمليات البيولوجية",
     items: [
-      { title: "سجل القطيع والأصول الحية", href: "/flock", icon: GitFork, badge: "1,009 رأس" },
+      { title: "سجل القطيع والأصول الحية", href: "/flock", icon: GitFork },
       { title: "تقييم الحالة الجسمانية BCS", href: "/bcs", icon: Scale },
       { title: "التناسل ومواسم التلقيح", href: "/breeding", icon: HeartPulse },
       { title: "الولادات وبنك اللبأ", href: "/lambing", icon: HeartPulse },
@@ -136,8 +136,8 @@ export function Sidebar() {
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0" />
             <div className="truncate">
-              <p className="text-xs font-bold text-white truncate">مزرعة الريان النموذجية</p>
-              <p className="text-[10px] text-slate-400">عنيزة | RYN-01</p>
+              <p className="text-xs font-bold text-white truncate">المزرعة الرئيسية</p>
+              <p className="text-[10px] text-slate-400">نظام الإنتاج السحابي</p>
             </div>
           </div>
           <ChevronLeft className="w-4 h-4 text-slate-500 shrink-0" />

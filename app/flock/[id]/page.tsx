@@ -23,7 +23,26 @@ export default function AnimalPassportPage({
 
   // Find animal or fallback
   const animal =
-    mockAnimals.find((a) => a.id === animalId || a.tag_id === animalId) || mockAnimals[0];
+    mockAnimals.find((a) => a.id === animalId || a.tag_id === animalId);
+
+  if (!animal) {
+    return (
+      <div className="space-y-6 max-w-xl mx-auto p-12 text-center">
+        <div className="w-16 h-16 rounded-full bg-slate-100 flex items-center justify-center mx-auto text-slate-400">
+          <span className="text-2xl">🐑</span>
+        </div>
+        <h2 className="text-lg font-bold text-slate-800">لم يتم العثور على الرأس المطلوب</h2>
+        <p className="text-xs text-slate-500">
+          الرأس المطلوب غير مسجل في سجل القطيع الحالي بعد تفريغ البيانات التجريبية. يمكنك تسجيل رؤوسك الفعلية أو استيرادها.
+        </p>
+        <Link href="/flock">
+          <Button size="sm" className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs">
+            ← العودة لدليل القطيع
+          </Button>
+        </Link>
+      </div>
+    );
+  }
 
   // Calculate age
   const birthDate = animal.birth_date ? new Date(animal.birth_date) : null;

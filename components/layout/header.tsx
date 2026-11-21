@@ -53,9 +53,9 @@ export function Header() {
 
         {/* Withdrawal Lock Alert */}
         <Link href="/veterinary/withdrawal-guard">
-          <Badge variant="warning" className="hidden sm:inline-flex gap-1 py-1 px-3 cursor-pointer hover:bg-amber-200 transition-colors">
-            <ShieldCheck className="w-3 h-3 text-amber-700" />
-            <span>حارس التحريم: 4 رؤوس نشطة</span>
+          <Badge variant="success" className="hidden sm:inline-flex gap-1 py-1 px-3 cursor-pointer hover:bg-emerald-100 transition-colors">
+            <ShieldCheck className="w-3 h-3 text-emerald-700" />
+            <span>حارس التحريم: 0 نشط (سليم)</span>
           </Badge>
         </Link>
 

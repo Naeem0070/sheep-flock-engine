@@ -15,66 +15,8 @@ import { Button } from '@/components/ui/button';
 export default function VeterinaryPage() {
   const [activeTab, setActiveTab] = useState<'TICKETS' | 'FAMACHA' | 'MEDS'>('TICKETS');
 
-  const [tickets, setTickets] = useState<HealthTicket[]>([
-    {
-      id: 'tick-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-quar-004',
-      animal_tag: 'SA-RYN-Q-901',
-      animal_name: 'فحل مشترى خارجي 901',
-      status: 'IN_TREATMENT',
-      symptoms_observed: 'رشح أنفي مع كحة جافة وارتفاع خفيف في درجة الحرارة (40.1 °C).',
-      clinical_diagnosis: 'التهاب رئوي بكتيري تنفسي (Enzootic Pneumonia).',
-      temperature_celsius: 40.1,
-      isolation_pen_code: 'PEN-Q1-ISO01',
-      reported_by_name: 'أحمد الراعي',
-      attending_vet_name: 'د. خالد البيطار',
-      created_at: '2026-11-15 08:30',
-    },
-    {
-      id: 'tick-02',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-lamb-003',
-      animal_tag: 'SA-RYN-00340',
-      animal_name: 'بارق',
-      status: 'RESOLVED',
-      symptoms_observed: 'عرج طفيف في الظلف الأمامي الأيمن بعد الركض.',
-      clinical_diagnosis: 'كدمة رضية بالأنسجة الرخوة دون تعفن حوافر.',
-      attending_vet_name: 'د. خالد البيطار',
-      created_at: '2026-11-10 14:00',
-      resolution_date: '2026-11-14',
-    },
-  ]);
-
-  const [famachaRecords, setFamachaRecords] = useState<FamachaRecord[]>([
-    {
-      id: 'fam-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-dam-001',
-      animal_tag: 'SA-RYN-ROOT-EWE',
-      examination_date: '2026-11-18',
-      famacha_score: 2,
-      mucosa_color_label: 'أحمر وردي طبيعي',
-      fec_epg_count: 250,
-      treatment_action: 'NO_TREATMENT_HEALTHY',
-      examiner_name: 'د. خالد البيطار',
-      notes: 'حالة ممتازة ومناعة قطيع مستقرة.',
-    },
-    {
-      id: 'fam-02',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-ewe-002',
-      animal_tag: 'SA-RYN-00205',
-      examination_date: '2026-11-18',
-      famacha_score: 3,
-      mucosa_color_label: 'وردي باهت',
-      fec_epg_count: 1200,
-      treatment_action: 'TARGETED_SELECTIVE_TREATMENT',
-      dewormer_administered: 'ألبندازول 10% (Albendazole)',
-      examiner_name: 'د. خالد البيطار',
-      notes: 'تم التجريع الانتقائي بسبب ارتفاع عدد بيوض الديدان عن 1000 EPG.',
-    },
-  ]);
+  const [tickets, setTickets] = useState<HealthTicket[]>([]);
+  const [famachaRecords, setFamachaRecords] = useState<FamachaRecord[]>([]);
 
   const [medications] = useState<Medication[]>([
     {
@@ -200,7 +142,14 @@ export default function VeterinaryPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {tickets.map((t) => (
+                  {tickets.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="p-8 text-center text-slate-400">
+                        لا توجد تذاكر أو بلاغات بيطرية مسجلة حالياً
+                      </td>
+                    </tr>
+                  ) : (
+                    tickets.map((t) => (
                     <tr key={t.id} className="hover:bg-slate-50">
                       <td className="p-3 font-mono font-bold text-slate-900">
                         <Link href={`/flock/${t.animal_id}`} className="text-emerald-700 hover:underline">
@@ -230,7 +179,7 @@ export default function VeterinaryPage() {
                       <td className="p-3 text-slate-700">{t.attending_vet_name}</td>
                       <td className="p-3 font-mono text-slate-500">{t.created_at}</td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>
@@ -301,7 +250,14 @@ export default function VeterinaryPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {famachaRecords.map((r) => (
+                    {famachaRecords.length === 0 ? (
+                      <tr>
+                        <td colSpan={8} className="p-8 text-center text-slate-400">
+                          لا توجد سجلات فحص فاماشا (FAMACHA) مسجلة حالياً
+                        </td>
+                      </tr>
+                    ) : (
+                      famachaRecords.map((r) => (
                       <tr key={r.id} className="hover:bg-slate-50">
                         <td className="p-3 font-mono font-bold text-slate-900">
                           <Link href={`/flock/${r.animal_id}`} className="text-emerald-700 hover:underline">
@@ -345,7 +301,7 @@ export default function VeterinaryPage() {
                         <td className="p-3 text-slate-700">{r.examiner_name}</td>
                         <td className="p-3 font-mono text-slate-500">{r.examination_date}</td>
                       </tr>
-                    ))}
+                    )))}
                   </tbody>
                 </table>
               </div>

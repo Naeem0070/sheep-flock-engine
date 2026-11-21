@@ -16,99 +16,9 @@ import { Button } from '@/components/ui/button';
 export default function LambingAndColostrumPage() {
   const [activeTab, setActiveTab] = useState<'SCANS' | 'LAMBING' | 'COLOSTRUM'>('SCANS');
 
-  const [scans, setScans] = useState<UltrasoundScan[]>([
-    {
-      id: 'scan-1',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      ewe_id: 'anim-ewe-002',
-      ewe_tag: 'SA-RYN-00205',
-      ewe_name: 'درة الريان',
-      scan_date: '2026-11-18',
-      scan_operator: 'د. خالد البيطار',
-      scan_result: 'PREGNANT_TWINS',
-      fetus_count: 2,
-      gestation_days_estimated: 65,
-      expected_lambing_date: '2027-02-12',
-      notes: 'حمل بتوأم ثنائي حيوي، نبض الأجنة سليم مع كمية سائل أمنيوسي مثالية.',
-    },
-    {
-      id: 'scan-2',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      ewe_id: 'anim-harri-005',
-      ewe_tag: 'SA-RYN-H-502',
-      ewe_name: 'غزالة الحري',
-      scan_date: '2026-11-18',
-      scan_operator: 'د. خالد البيطار',
-      scan_result: 'PREGNANT_SINGLE',
-      fetus_count: 1,
-      gestation_days_estimated: 60,
-      expected_lambing_date: '2027-02-18',
-      notes: 'حمل فردي في القرن الأيمن للرحم.',
-    },
-    {
-      id: 'scan-3',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      ewe_id: 'anim-dam-001',
-      ewe_tag: 'SA-RYN-ROOT-EWE',
-      ewe_name: 'نجمة الصباح',
-      scan_date: '2026-11-15',
-      scan_operator: 'د. خالد البيطار',
-      scan_result: 'BARREN_OPEN',
-      fetus_count: 0,
-      notes: 'حائل غير ملقحة (Open)؛ يُوصى بنقلها لعنبر الدفع الغذائي وإعادة إدخال الفحل.',
-    },
-  ]);
-
-  const [lambingEvents, setLambingEvents] = useState<LambingEvent[]>([
-    {
-      id: 'ev-1',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      ewe_id: 'anim-dam-001',
-      ewe_tag: 'SA-RYN-ROOT-EWE',
-      ewe_name: 'نجمة الصباح',
-      pen_code: 'PEN-M1-01',
-      event_timestamp: '2026-11-19 04:30',
-      delivery_type: 'NATURAL',
-      born_alive_count: 2,
-      born_dead_count: 0,
-      colostrum_brix_pct: 26.5,
-      colostrum_volume_ml: 950,
-      colostrum_banked_ml: 450,
-      attending_herdsman: 'أحمد الراعي',
-      notes: 'ولادة توأم طبيعية ممتازة، تم إرضاع المواليد وحفظ الفائض في بنك اللبأ.',
-    },
-  ]);
-
-  const [colostrumInventory, setColostrumInventory] = useState<ColostrumBottle[]>([
-    {
-      id: 'col-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      donor_ewe_tag: 'SA-RYN-ROOT-EWE',
-      bottle_code: 'COL-26-0089',
-      collection_date: '2026-11-19',
-      expiry_date: '2027-11-19',
-      volume_ml: 450,
-      brix_pct: 26.5,
-      quality_grade: 'EXCELLENT_IGG',
-      freezer_unit: 'فريزر عناية المواليد 01 (-20°C)',
-      status: 'AVAILABLE',
-      notes: 'لبأ نقي غني جداً بالأجسام المناعية IgG (> 100 ملغ/مل).',
-    },
-    {
-      id: 'col-02',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      donor_ewe_tag: 'SA-RYN-00205',
-      bottle_code: 'COL-26-0072',
-      collection_date: '2026-10-15',
-      expiry_date: '2027-10-15',
-      volume_ml: 500,
-      brix_pct: 23.0,
-      quality_grade: 'GOOD',
-      freezer_unit: 'فريزر عناية المواليد 01 (-20°C)',
-      status: 'AVAILABLE',
-      notes: 'جودة قياسية متوافقة مع متطلبات الرضاعة الطارئة.',
-    },
-  ]);
+  const [scans, setScans] = useState<UltrasoundScan[]>([]);
+  const [lambingEvents, setLambingEvents] = useState<LambingEvent[]>([]);
+  const [colostrumInventory, setColostrumInventory] = useState<ColostrumBottle[]>([]);
 
   const totalBankedVolume = colostrumInventory
     .filter((c) => c.status === 'AVAILABLE')
@@ -248,7 +158,14 @@ export default function LambingAndColostrumPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {scans.map((scan) => (
+                  {scans.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="p-8 text-center text-slate-400">
+                        لا توجد فحوصات سونار مسجلة حالياً
+                      </td>
+                    </tr>
+                  ) : (
+                    scans.map((scan) => (
                     <tr key={scan.id} className="hover:bg-slate-50">
                       <td className="p-3 font-mono font-bold text-slate-900">
                         <Link href={`/flock/${scan.ewe_id}`} className="text-emerald-700 hover:underline">
@@ -284,7 +201,7 @@ export default function LambingAndColostrumPage() {
                       <td className="p-3 text-slate-700">{scan.scan_operator}</td>
                       <td className="p-3 text-slate-600 max-w-xs">{scan.notes}</td>
                     </tr>
-                  ))}
+                  )))}
                 </tbody>
               </table>
             </div>
@@ -317,7 +234,14 @@ export default function LambingAndColostrumPage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
-                  {lambingEvents.map((ev) => {
+                  {lambingEvents.length === 0 ? (
+                    <tr>
+                      <td colSpan={8} className="p-8 text-center text-slate-400">
+                        لا توجد ولادات مسجلة حالياً
+                      </td>
+                    </tr>
+                  ) : (
+                    lambingEvents.map((ev) => {
                     const colEval = ev.colostrum_brix_pct
                       ? evaluateColostrumBrix(ev.colostrum_brix_pct)
                       : null;
@@ -360,7 +284,7 @@ export default function LambingAndColostrumPage() {
                         <td className="p-3 text-slate-600">{ev.notes}</td>
                       </tr>
                     );
-                  })}
+                  }))}
                 </tbody>
               </table>
             </div>
@@ -413,7 +337,14 @@ export default function LambingAndColostrumPage() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
-                    {colostrumInventory.map((item) => {
+                    {colostrumInventory.length === 0 ? (
+                      <tr>
+                        <td colSpan={9} className="p-8 text-center text-slate-400">
+                          لا توجد عبوات لبأ مجمدة مسجلة حالياً بالبنك
+                        </td>
+                      </tr>
+                    ) : (
+                      colostrumInventory.map((item) => {
                       const evalBrix = evaluateColostrumBrix(item.brix_pct);
 
                       return (
@@ -437,7 +368,7 @@ export default function LambingAndColostrumPage() {
                           </td>
                         </tr>
                       );
-                    })}
+                    }))}
                   </tbody>
                 </table>
               </div>

@@ -10,63 +10,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 
 export default function WeighingPage() {
-  const [activeSession] = useState<WeighingSession>({
-    id: 'ws-01',
-    farm_id: '11111111-1111-1111-1111-111111111111',
-    batch_code: 'BATCH-FAT-26-01',
-    pen_code: 'PEN-F1-01',
-    session_name: 'جلسة توزين فوج التسمين الأولى - ربيع 2026',
-    session_date: '2026-11-20',
-    total_heads_weighed: 140,
-    avg_weight_kg: 46.5,
-    avg_adg_grams: 345,
-    status: 'COMPLETED',
-  });
-
-  const [weighingRecords] = useState<WeighingRecord[]>([
-    {
-      id: 'wr-01',
-      session_id: 'ws-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-lamb-003',
-      animal_tag: 'SA-RYN-00340',
-      animal_name: 'بارق',
-      current_weight_kg: 46.0,
-      previous_weight_kg: 35.5,
-      days_elapsed: 30,
-      adg_grams_per_day: 350.0,
-      calculated_fcr: 5.2,
-      is_economic_sale_point: false,
-    },
-    {
-      id: 'wr-02',
-      session_id: 'ws-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-ram-001',
-      animal_tag: 'SA-RYN-00101',
-      animal_name: 'رعد الريان',
-      current_weight_kg: 88.5,
-      previous_weight_kg: 87.0,
-      days_elapsed: 30,
-      adg_grams_per_day: 50.0,
-      calculated_fcr: 14.5,
-      is_economic_sale_point: false, // Mature breeding ram
-    },
-    {
-      id: 'wr-03',
-      session_id: 'ws-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-fat-099',
-      animal_tag: 'SA-RYN-FAT-099',
-      animal_name: 'خروف تسمين 99',
-      current_weight_kg: 52.4, // Reached diminishing returns!
-      previous_weight_kg: 48.0,
-      days_elapsed: 25,
-      adg_grams_per_day: 176.0,
-      calculated_fcr: 8.8,
-      is_economic_sale_point: true,
-    },
-  ]);
+  const [activeSession] = useState<WeighingSession | null>(null);
+  const [weighingRecords] = useState<WeighingRecord[]>([]);
 
   return (
     <div className="space-y-6">
@@ -88,56 +33,66 @@ export default function WeighingPage() {
       </div>
 
       {/* Active Session Overview */}
-      <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
-          <div>
-            <span className="font-mono text-xs bg-slate-200 px-2 py-0.5 rounded font-bold text-slate-800">
-              {activeSession.batch_code}
-            </span>
-            <h2 className="text-base font-extrabold text-slate-900 mt-1">
-              {activeSession.session_name}
-            </h2>
-            <span className="text-xs text-slate-500">
-              الحظيرة: {activeSession.pen_code} | تاريخ الجلسة: {activeSession.session_date}
-            </span>
+      {activeSession ? (
+        <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <span className="font-mono text-xs bg-slate-200 px-2 py-0.5 rounded font-bold text-slate-800">
+                {activeSession.batch_code}
+              </span>
+              <h2 className="text-base font-extrabold text-slate-900 mt-1">
+                {activeSession.session_name}
+              </h2>
+              <span className="text-xs text-slate-500">
+                الحظيرة: {activeSession.pen_code} | تاريخ الجلسة: {activeSession.session_date}
+              </span>
+            </div>
+            <Badge variant="success" className="text-xs">
+              جلسة مكتملة ومعتمدة ✓
+            </Badge>
           </div>
-          <Badge variant="success" className="text-xs">
-            جلسة مكتملة ومعتمدة ✓
-          </Badge>
+
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-right">
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-[11px] text-slate-500 block">إجمالي الرؤوس الموزونة</span>
+              <span className="text-2xl font-extrabold font-mono text-slate-900">
+                {activeSession.total_heads_weighed}
+              </span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">رأس بالفوج</span>
+            </div>
+
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-[11px] text-slate-500 block">متوسط الوزن الحالي</span>
+              <span className="text-2xl font-extrabold font-mono text-emerald-700">
+                {activeSession.avg_weight_kg} كغ
+              </span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">الوزن الحي</span>
+            </div>
+
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-[11px] text-slate-500 block">معدل النمو اليومي (ADG)</span>
+              <span className="text-2xl font-extrabold font-mono text-sky-700">
+                {activeSession.avg_adg_grams} غ/يوم
+              </span>
+              <span className="text-[10px] text-emerald-600 block mt-0.5">أعلى من المعيار</span>
+            </div>
+
+            <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
+              <span className="text-[11px] text-slate-500 block">معامل التحويل المتوسط (FCR)</span>
+              <span className="text-2xl font-extrabold font-mono text-amber-700">—</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">كغ علف / كغ وزن حي</span>
+            </div>
+          </div>
         </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-right">
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <span className="text-[11px] text-slate-500 block">إجمالي الرؤوس الموزونة</span>
-            <span className="text-2xl font-extrabold font-mono text-slate-900">
-              {activeSession.total_heads_weighed}
-            </span>
-            <span className="text-[10px] text-slate-400 block mt-0.5">رأس بالفوج</span>
-          </div>
-
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <span className="text-[11px] text-slate-500 block">متوسط الوزن الحالي</span>
-            <span className="text-2xl font-extrabold font-mono text-emerald-700">
-              {activeSession.avg_weight_kg} كغ
-            </span>
-            <span className="text-[10px] text-slate-400 block mt-0.5">الوزن الحي</span>
-          </div>
-
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <span className="text-[11px] text-slate-500 block">معدل النمو اليومي (ADG)</span>
-            <span className="text-2xl font-extrabold font-mono text-sky-700">
-              {activeSession.avg_adg_grams} غ/يوم
-            </span>
-            <span className="text-[10px] text-emerald-600 block mt-0.5">أعلى من المعيار (+15%)</span>
-          </div>
-
-          <div className="p-3 bg-slate-50 rounded-xl border border-slate-200">
-            <span className="text-[11px] text-slate-500 block">معامل التحويل المتوسط (FCR)</span>
-            <span className="text-2xl font-extrabold font-mono text-amber-700">5.4 : 1</span>
-            <span className="text-[10px] text-slate-400 block mt-0.5">كغ علف / كغ وزن حي</span>
-          </div>
+      ) : (
+        <div className="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
+          <span className="text-3xl block">⚖️</span>
+          <h3 className="text-base font-bold text-slate-800">لا توجد جلسات توزين جارية حالياً</h3>
+          <p className="text-xs text-slate-500">
+            تم مسح البيانات التجريبية. يمكنك بدء جلسة توزين دورية جديدة وربط ميزان البلوتوث الميداني لحساب معدلات النمو ADG.
+          </p>
         </div>
-      </div>
+      )}
 
       {/* Weighing Records Table with Economic Sale Point Badges */}
       <Card>
@@ -164,7 +119,14 @@ export default function WeighingPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {weighingRecords.map((r) => {
+                {weighingRecords.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="p-8 text-center text-slate-400">
+                      لا توجد أوزان مسجلة حالياً
+                    </td>
+                  </tr>
+                ) : (
+                  weighingRecords.map((r) => {
                   const econ = evaluateEconomicSalePoint(
                     r.current_weight_kg,
                     r.adg_grams_per_day || 200,
@@ -227,7 +189,7 @@ export default function WeighingPage() {
                       </td>
                     </tr>
                   );
-                })}
+                }))}
               </tbody>
             </table>
           </div>

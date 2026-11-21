@@ -15,52 +15,7 @@ import { Button } from '@/components/ui/button';
 export default function BreedingPage() {
   const [selectedCycle, setSelectedCycle] = useState<BreedingCycleSystem>('ACCELERATED_8_MONTH');
 
-  const [matingGroups, setMatingGroups] = useState<MatingGroup[]>([
-    {
-      id: 'mg-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      code: 'SEASON-2026-A1',
-      name: 'موسم ربيع 2026 - مجموعة رعد الريان',
-      ram_id: 'anim-ram-001',
-      ram_tag: 'SA-RYN-00101',
-      ram_name: 'رعد الريان (فحل نعيمي منتخب)',
-      pen_id: 'p1111111-1111-1111-1111-111111111101',
-      pen_code: 'PEN-A1-01',
-      mating_type: 'NATURAL_CONTROLLED',
-      cycle_system: 'ACCELERATED_8_MONTH',
-      sync_protocol: 'CIDR_SPONGE_HORMONAL',
-      start_date: '2026-02-01',
-      expected_end_date: '2026-03-08',
-      target_lambing_start: '2026-06-28',
-      target_lambing_end: '2026-08-08',
-      status: 'ACTIVE',
-      ewe_count: 22, // Tested for overload under CIDR sync!
-      conceived_count: 19,
-      notes: 'بروتوكول إسفنجات مهبلية مع حقن هرمون PMSG 400 وحدة دولية عند السحب',
-    },
-    {
-      id: 'mg-02',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      code: 'SEASON-2026-B1',
-      name: 'مجموعة النعيمي البلدي 2 - دورة طبيعية',
-      ram_id: 'anim-ram-sire-001',
-      ram_tag: 'SA-RYN-ROOT-RAM',
-      ram_name: 'سلطان الأول',
-      pen_id: 'p1111111-1111-1111-1111-111111111102',
-      pen_code: 'PEN-A1-02',
-      mating_type: 'NATURAL_CONTROLLED',
-      cycle_system: 'ANNUAL_365_DAY',
-      sync_protocol: 'NATURAL_CYCLING',
-      start_date: '2026-02-10',
-      expected_end_date: '2026-03-22',
-      target_lambing_start: '2026-07-07',
-      target_lambing_end: '2026-08-22',
-      status: 'ACTIVE',
-      ewe_count: 32,
-      conceived_count: 28,
-      notes: 'تلقيح طبيعي بدورة شبق 17 يوماً (دورتان متتاليتان)',
-    },
-  ]);
+  const [matingGroups, setMatingGroups] = useState<MatingGroup[]>([]);
 
   const timeline = calculateBreedingTimeline('2026-02-01', 35, selectedCycle);
 
@@ -180,7 +135,12 @@ export default function BreedingPage() {
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {matingGroups.map((group) => {
+          {matingGroups.length === 0 ? (
+            <div className="col-span-2 p-10 bg-white rounded-2xl border border-slate-200 text-center text-slate-400">
+              لا توجد مجموعات تلقيح نشطة مسجلة حالياً
+            </div>
+          ) : (
+            matingGroups.map((group) => {
             const ratioCheck = validateRamEweRatio(
               36,
               group.ewe_count || 0,
@@ -263,7 +223,7 @@ export default function BreedingPage() {
                 </CardContent>
               </Card>
             );
-          })}
+          }))}
         </div>
       </div>
     </div>

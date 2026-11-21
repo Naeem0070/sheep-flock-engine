@@ -19,41 +19,7 @@ export default function BCSPage() {
   const [stage, setStage] = useState<PhysiologicalStage>('FLUSHING');
   const [evaluatorNotes, setEvaluatorNotes] = useState<string>('');
 
-  const [bcsHistory, setBcsHistory] = useState<BCSRecord[]>([
-    {
-      id: 'bcs-rec-01',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-ewe-002',
-      animal_tag: 'SA-RYN-00205',
-      score: 3.25,
-      evaluation_date: '2026-11-12',
-      evaluator_name: 'د. خالد البيطار',
-      physiological_stage: 'FLUSHING',
-      feed_adjustment_recommendation: 'حالة جسمانية ممتازة لدخول التلقيح مع زيادة 10% طاقة.',
-    },
-    {
-      id: 'bcs-rec-02',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-ram-001',
-      animal_tag: 'SA-RYN-00101',
-      score: 3.5,
-      evaluation_date: '2026-11-10',
-      evaluator_name: 'أحمد الراعي',
-      physiological_stage: 'RAM_PRE_MATING',
-      feed_adjustment_recommendation: 'جاهزية تناسلية مثالية للفحل.',
-    },
-    {
-      id: 'bcs-rec-03',
-      farm_id: '11111111-1111-1111-1111-111111111111',
-      animal_id: 'anim-quar-004',
-      animal_tag: 'SA-RYN-Q-901',
-      score: 2.75,
-      evaluation_date: '2026-11-15',
-      evaluator_name: 'د. خالد البيطار',
-      physiological_stage: 'GROWING_FATTENING',
-      feed_adjustment_recommendation: 'تحت المعدل المطلوب، يحتاج تعزيز طاقة بعد انتهاء التحريم.',
-    },
-  ]);
+  const [bcsHistory, setBcsHistory] = useState<BCSRecord[]>([]);
 
   const selectedAnimal = mockAnimals.find((a) => a.id === selectedAnimalId);
   const evaluation: FeedRecommendation = evaluateBCSAndNutrition(score, stage);
@@ -121,11 +87,15 @@ export default function BCSPage() {
                     onChange={(e) => setSelectedAnimalId(e.target.value)}
                     className="w-full p-2.5 border rounded-lg bg-white text-slate-900 font-medium focus:ring-2 focus:ring-emerald-500"
                   >
-                    {mockAnimals.map((a) => (
-                      <option key={a.id} value={a.id}>
-                        {a.tag_id} - {a.name || 'بدون اسم'} ({a.sex === 'MALE' ? 'فحل' : 'نعجة'})
-                      </option>
-                    ))}
+                    {mockAnimals.length === 0 ? (
+                      <option value="">لا توجد رؤوس مسجلة حالياً بالقطيع</option>
+                    ) : (
+                      mockAnimals.map((a) => (
+                        <option key={a.id} value={a.id}>
+                          {a.tag_id} - {a.name || 'بدون اسم'} ({a.sex === 'MALE' ? 'فحل' : 'نعجة'})
+                        </option>
+                      ))
+                    )}
                   </select>
                 </div>
 
@@ -345,7 +315,14 @@ export default function BCSPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {bcsHistory.map((item) => (
+                {bcsHistory.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="p-8 text-center text-slate-400">
+                      لا توجد سجلات تقييم حالة جسمانية (BCS) مسجلة حالياً
+                    </td>
+                  </tr>
+                ) : (
+                  bcsHistory.map((item) => (
                   <tr key={item.id} className="hover:bg-slate-50">
                     <td className="p-3 font-mono font-bold text-slate-900">
                       <Link
@@ -377,7 +354,7 @@ export default function BCSPage() {
                     <td className="p-3 text-slate-700">{item.evaluator_name}</td>
                     <td className="p-3 font-mono text-slate-500">{item.evaluation_date}</td>
                   </tr>
-                ))}
+                )))}
               </tbody>
             </table>
           </div>
