@@ -37,12 +37,14 @@ const navSections: { title: string; items: NavItem[] }[] = [
       { title: "لوحة التحكم التنفيذية", href: "/", icon: LayoutDashboard },
       { title: "المزارع والمواقع", href: "/farms", icon: Building2 },
       { title: "الحظائر والبنّات", href: "/barns", icon: Grid3X3 },
+      { title: "خريطة الحظائر والنقل", href: "/barns/map", icon: Grid3X3, badge: "تفاعلي" },
     ],
   },
   {
     title: "القطيع والعمليات البيولوجية",
     items: [
       { title: "سجل القطيع والأصول الحية", href: "/flock", icon: GitFork, badge: "1,009 رأس" },
+      { title: "تقييم الحالة الجسمانية BCS", href: "/bcs", icon: Scale },
       { title: "التناسل ومواسم التلقيح", href: "/breeding", icon: HeartPulse },
       { title: "جلسات التوزين والنمو", href: "/weighing", icon: Scale },
       { title: "التغذية والخلطات اليومية", href: "/nutrition", icon: Wheat },

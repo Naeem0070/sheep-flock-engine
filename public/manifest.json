@@ -1,0 +1,19 @@
+{
+  "name": "نظام إدارة وتشغيل مزارع وتسمين الأغنام",
+  "short_name": "SheepFarm ERP",
+  "description": "منظومة إدارة وتشغيل مزارع الأغنام والتسمين ومحرك التنبؤ المالي والفني",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#064e3b",
+  "theme_color": "#059669",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
