@@ -46,6 +46,7 @@ const navSections: { title: string; items: NavItem[] }[] = [
       { title: "سجل القطيع والأصول الحية", href: "/flock", icon: GitFork, badge: "1,009 رأس" },
       { title: "تقييم الحالة الجسمانية BCS", href: "/bcs", icon: Scale },
       { title: "التناسل ومواسم التلقيح", href: "/breeding", icon: HeartPulse },
+      { title: "الولادات وبنك اللبأ", href: "/lambing", icon: HeartPulse },
       { title: "جلسات التوزين والنمو", href: "/weighing", icon: Scale },
       { title: "التغذية والخلطات اليومية", href: "/nutrition", icon: Wheat },
       { title: "العيادة البيطرية والتحريم", href: "/veterinary", icon: Stethoscope, badge: "محمي", badgeColor: "bg-red-500" },
