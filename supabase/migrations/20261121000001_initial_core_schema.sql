@@ -114,15 +114,27 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = now();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_farms_updated_at ON public.farms;
 CREATE TRIGGER trg_farms_updated_at BEFORE UPDATE ON public.farms
 FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
+DROP TRIGGER IF EXISTS trg_barns_updated_at ON public.barns;
 CREATE TRIGGER trg_barns_updated_at BEFORE UPDATE ON public.barns
 FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
+DROP TRIGGER IF EXISTS trg_pens_updated_at ON public.pens;
 CREATE TRIGGER trg_pens_updated_at BEFORE UPDATE ON public.pens
 FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
+DROP TRIGGER IF EXISTS trg_user_profiles_updated_at ON public.user_profiles;
 CREATE TRIGGER trg_user_profiles_updated_at BEFORE UPDATE ON public.user_profiles
 FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
@@ -175,17 +187,21 @@ ALTER TABLE public.user_profiles ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.audit_trail_logs ENABLE ROW LEVEL SECURITY;
 
 -- Base RLS Policies
+DROP POLICY IF EXISTS "Public authenticated users can view roles" ON public.roles;
 CREATE POLICY "Public authenticated users can view roles"
     ON public.roles FOR SELECT TO authenticated USING (TRUE);
 
+DROP POLICY IF EXISTS "Users can access their assigned farm" ON public.farms;
 CREATE POLICY "Users can access their assigned farm"
     ON public.farms FOR ALL TO authenticated
     USING (id IN (SELECT farm_id FROM public.user_profiles WHERE id = auth.uid()));
 
+DROP POLICY IF EXISTS "Users can access barns of their farm" ON public.barns;
 CREATE POLICY "Users can access barns of their farm"
     ON public.barns FOR ALL TO authenticated
     USING (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE id = auth.uid()));
 
+DROP POLICY IF EXISTS "Users can access pens of their farm barns" ON public.pens;
 CREATE POLICY "Users can access pens of their farm barns"
     ON public.pens FOR ALL TO authenticated
     USING (barn_id IN (
@@ -194,6 +210,7 @@ CREATE POLICY "Users can access pens of their farm barns"
         WHERE p.id = auth.uid()
     ));
 
+DROP POLICY IF EXISTS "Users can view and edit their own profile" ON public.user_profiles;
 CREATE POLICY "Users can view and edit their own profile"
     ON public.user_profiles FOR ALL TO authenticated
     USING (id = auth.uid());

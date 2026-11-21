@@ -2,6 +2,23 @@
 -- Sprint 2 Migration: Livestock, Breeds, Batches, and Pedigree System
 -- ============================================================================
 
+-- Ensure update trigger function exists (Self-contained & Idempotent)
+CREATE OR REPLACE FUNCTION public.handle_updated_at()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE OR REPLACE FUNCTION public.update_updated_at_column()
+RETURNS TRIGGER AS $$
+BEGIN
+    NEW.updated_at = NOW();
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
 -- 1. سلالات الأغنام (Breeds)
 CREATE TABLE IF NOT EXISTS public.breeds (
     id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
@@ -80,33 +97,39 @@ CREATE INDEX IF NOT EXISTS idx_animals_pedigree ON public.animals(sire_id, dam_i
 CREATE INDEX IF NOT EXISTS idx_animals_status ON public.animals(farm_id, status);
 CREATE INDEX IF NOT EXISTS idx_batches_farm ON public.batches(farm_id, status);
 
--- Triggers for updated_at
+-- Triggers for updated_at (with safety DROP IF EXISTS)
+DROP TRIGGER IF EXISTS trg_breeds_updated_at ON public.breeds;
 CREATE TRIGGER trg_breeds_updated_at BEFORE UPDATE ON public.breeds
-FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
+DROP TRIGGER IF EXISTS trg_batches_updated_at ON public.batches;
 CREATE TRIGGER trg_batches_updated_at BEFORE UPDATE ON public.batches
-FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
+DROP TRIGGER IF EXISTS trg_animals_updated_at ON public.animals;
 CREATE TRIGGER trg_animals_updated_at BEFORE UPDATE ON public.animals
-FOR EACH ROW EXECUTE FUNCTION public.update_updated_at_column();
+FOR EACH ROW EXECUTE FUNCTION public.handle_updated_at();
 
 -- Enable RLS
 ALTER TABLE public.breeds ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.batches ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.animals ENABLE ROW LEVEL SECURITY;
 
--- Breeds is readable by all authenticated users
+-- Breeds policy: readable by all authenticated users
+DROP POLICY IF EXISTS breeds_read_all ON public.breeds;
 CREATE POLICY breeds_read_all ON public.breeds
     FOR SELECT TO authenticated USING (true);
 
--- Batches policy (Tenant Isolation)
+-- Batches policy (Tenant Isolation via user_profiles.id = auth.uid())
+DROP POLICY IF EXISTS batches_tenant_isolation ON public.batches;
 CREATE POLICY batches_tenant_isolation ON public.batches
     FOR ALL TO authenticated
-    USING (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE user_id = auth.uid()))
-    WITH CHECK (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE user_id = auth.uid()));
+    USING (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE id = auth.uid()))
+    WITH CHECK (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE id = auth.uid()));
 
--- Animals policy (Tenant Isolation)
+-- Animals policy (Tenant Isolation via user_profiles.id = auth.uid())
+DROP POLICY IF EXISTS animals_tenant_isolation ON public.animals;
 CREATE POLICY animals_tenant_isolation ON public.animals
     FOR ALL TO authenticated
-    USING (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE user_id = auth.uid()))
-    WITH CHECK (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE user_id = auth.uid()));
+    USING (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE id = auth.uid()))
+    WITH CHECK (farm_id IN (SELECT farm_id FROM public.user_profiles WHERE id = auth.uid()));
