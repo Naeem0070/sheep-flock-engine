@@ -19,6 +19,7 @@ import {
   ShieldCheck,
   Settings,
   ChevronLeft,
+  Users,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -65,6 +66,7 @@ const navSections: { title: string; items: NavItem[] }[] = [
   {
     title: "الحوكمة والإعدادات",
     items: [
+      { title: "الموظفون والأمن الحيوي", href: "/hr", icon: Users },
       { title: "سجل التدقيق المشفر", href: "/audit", icon: ShieldCheck },
       { title: "إعدادات المنظومة والمزامنة", href: "/settings", icon: Settings },
     ],
