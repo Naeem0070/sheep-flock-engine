@@ -56,7 +56,8 @@ const navSections: { title: string; items: NavItem[] }[] = [
     title: "التجارة والإنتاج الزراعي",
     items: [
       { title: "المبيعات وحجز الأضاحي", href: "/sales", icon: ShoppingBag },
-      { title: "حقول الفصة وشبكات المياه", href: "/agronomy", icon: Sprout },
+      { title: "حقول الفصة وميزان الدريس", href: "/agronomy", icon: Sprout },
+      { title: "شبكات ومصادر المياه", href: "/water", icon: Sprout },
       { title: "المحاسبة وزكاة الأنعام", href: "/accounting", icon: Calculator },
       { title: "محاكي التنبؤ لـ 3 سنوات", href: "/simulation", icon: LineChart },
     ],
