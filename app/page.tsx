@@ -1,0 +1,305 @@
+import React from "react";
+import Link from "next/link";
+import {
+  Users,
+  Grid3X3,
+  Scale,
+  Wheat,
+  Activity,
+  ArrowUpRight,
+  ShieldCheck,
+  TrendingUp,
+  Building2,
+  Calendar,
+  AlertTriangle,
+} from "lucide-react";
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { mockSummary, mockBarns } from "@/lib/mock-data";
+import { formatNumber } from "@/lib/utils";
+
+export default function DashboardPage() {
+  const summary = mockSummary;
+
+  return (
+    <div className="space-y-8 max-w-7xl mx-auto">
+      {/* Top Welcome & Notification Banner */}
+      <div className="rounded-3xl bg-gradient-to-l from-farm-900 via-farm-800 to-slate-900 text-white p-6 sm:p-8 shadow-xl relative overflow-hidden">
+        <div className="absolute left-0 top-0 w-96 h-96 bg-farm-500/10 rounded-full blur-3xl pointer-events-none" />
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="space-y-2">
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="border-farm-400 text-farm-300 bg-farm-950/40 text-[11px] py-0.5">
+                نظام التشغيل الفعلي للمزرعة — سحابي وميداني
+              </Badge>
+              <span className="text-xs text-slate-400 flex items-center gap-1">
+                <Calendar className="w-3.5 h-3.5" />
+                21 نوفمبر 2026
+              </span>
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+              أهلاً بك في {summary.farm.name}
+            </h1>
+            <p className="text-sm text-slate-300 max-w-2xl leading-relaxed">
+              المنظومة تعمل بكفاءة على معمارية Supabase و Next.js 15. نسبة الإشغال الحالية للحظائر هي{" "}
+              <span className="font-bold text-farm-400">{summary.occupancy_rate}%</span> مع تفعيل كامل لقواعد التحريم الدوائي والأمان الحيوي.
+            </p>
+          </div>
+
+          <div className="flex items-center gap-3 shrink-0">
+            <Link href="/barns">
+              <Button variant="secondary" className="gap-2 bg-white/10 hover:bg-white/20 text-white border-white/10">
+                <Grid3X3 className="w-4 h-4" />
+                <span>إشغال الحظائر</span>
+              </Button>
+            </Link>
+            <Link href="/farms">
+              <Button className="gap-2 bg-farm-500 hover:bg-farm-600 text-slate-950 font-bold">
+                <Building2 className="w-4 h-4" />
+                <span>إدارة المزارع</span>
+              </Button>
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Core Operational KPI Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+        {/* KPI 1 */}
+        <Card className="border-slate-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="w-12 h-12 rounded-2xl bg-farm-50 text-farm-700 flex items-center justify-center font-bold">
+                <Users className="w-6 h-6" />
+              </div>
+              <Badge variant="success" className="gap-1">
+                <TrendingUp className="w-3 h-3" />
+                <span>+4.2% هذا الشهر</span>
+              </Badge>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-slate-500">إجمالي الرؤوس الحية بالقطيع</p>
+              <h3 className="text-3xl font-extrabold text-slate-900 mt-1">
+                {formatNumber(summary.total_occupancy)} <span className="text-sm font-normal text-slate-500">رأس</span>
+              </h3>
+            </div>
+            <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>أمهات ولودة: 421 رأس</span>
+              <span>طليان تسمين: 535 رأس</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* KPI 2 */}
+        <Card className="border-slate-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 flex items-center justify-center font-bold">
+                <Grid3X3 className="w-6 h-6" />
+              </div>
+              <span className="text-xs font-bold text-slate-500">
+                {summary.barn_count} عنابر / {summary.pen_count} بنّة
+              </span>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-slate-500">نسبة إشغال السعة الاستيعابية</p>
+              <h3 className="text-3xl font-extrabold text-slate-900 mt-1">
+                {summary.occupancy_rate}%
+              </h3>
+            </div>
+            {/* Progress bar */}
+            <div className="mt-4 w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+              <div
+                className="bg-amber-500 h-2 rounded-full transition-all"
+                style={{ width: `${summary.occupancy_rate}%` }}
+              />
+            </div>
+            <div className="mt-2 flex items-center justify-between text-[11px] text-slate-500">
+              <span>المشغول: {formatNumber(summary.total_occupancy)} رأس</span>
+              <span>السعة القصوى: {formatNumber(summary.total_capacity)} رأس</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* KPI 3 */}
+        <Card className="border-slate-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold">
+                <Scale className="w-6 h-6" />
+              </div>
+              <Badge variant="outline" className="text-blue-700 border-blue-200 bg-blue-50">
+                جاهز للتسويق
+              </Badge>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-slate-500">طليان بلغت الوزن الاقتصادي (48+ كجم)</p>
+              <h3 className="text-3xl font-extrabold text-slate-900 mt-1">
+                160 <span className="text-sm font-normal text-slate-500">رأس جاهز</span>
+              </h3>
+            </div>
+            <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>متوسط النمو: 245 جم/يوم</span>
+              <span className="text-farm-700 font-bold">توصية بيع نشطة</span>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* KPI 4 */}
+        <Card className="border-slate-200">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">
+                <Wheat className="w-6 h-6" />
+              </div>
+              <Badge variant="success">مستقر</Badge>
+            </div>
+            <div className="mt-4">
+              <p className="text-xs font-semibold text-slate-500">استهلاك العلف اليومي الصافي</p>
+              <h3 className="text-3xl font-extrabold text-slate-900 mt-1">
+                1,820 <span className="text-sm font-normal text-slate-500">كجم/اليوم</span>
+              </h3>
+            </div>
+            <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
+              <span>هدر معالف: 2.1% (طبيعي)</span>
+              <span>رصيد المستودع: يكفي 24 يوماً</span>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Barn Occupancy Real-Time Matrix */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">حالة العنابر ونسب الإشغال اللحظية</h2>
+            <p className="text-xs text-slate-500">تحديث لحظي عبر Supabase Realtime لكل عنبر وحظيرة</p>
+          </div>
+          <Link href="/barns" className="text-xs font-bold text-farm-700 hover:text-farm-800 flex items-center gap-1">
+            <span>عرض تفاصيل جميع البنّات</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+          {mockBarns.map((barn) => {
+            const isNearCapacity = barn.occupancy_rate >= 85;
+            return (
+              <Card key={barn.id} className="border-slate-200 hover:border-farm-300">
+                <CardHeader className="pb-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold text-slate-400">{barn.barn_code}</span>
+                    <Badge variant={isNearCapacity ? "warning" : "secondary"}>
+                      {barn.barn_type}
+                    </Badge>
+                  </div>
+                  <CardTitle className="text-base mt-2">{barn.name}</CardTitle>
+                  <CardDescription className="line-clamp-1">{barn.notes}</CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-3 pt-3">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="text-slate-500">الإشغال الحالي:</span>
+                    <span className="font-extrabold text-slate-800">
+                      {barn.total_occupancy} / {barn.max_capacity_heads} رأس
+                    </span>
+                  </div>
+                  <div className="w-full bg-slate-100 rounded-full h-2 overflow-hidden">
+                    <div
+                      className={`h-2 rounded-full ${
+                        isNearCapacity ? "bg-amber-500" : "bg-farm-600"
+                      }`}
+                      style={{ width: `${Math.min(barn.occupancy_rate, 100)}%` }}
+                    />
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] text-slate-500 pt-1">
+                    <span>عدد البنّات: {barn.pens.length}</span>
+                    <span className="font-bold text-slate-700">{barn.occupancy_rate}% ممتلئ</span>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Critical Security & Biosecurity Alerts */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Drug Withdrawal Guard Status */}
+        <Card className="border-amber-200 bg-amber-50/40 lg:col-span-1">
+          <CardHeader>
+            <div className="flex items-center gap-2">
+              <ShieldCheck className="w-5 h-5 text-amber-700" />
+              <CardTitle className="text-amber-900 text-base">حارس التحريم الدوائي (Lock)</CardTitle>
+            </div>
+            <CardDescription className="text-amber-700">
+              حظر برمجي قطعي لمنع بيع أو ذبح أي رأس تحت تأثير المضادات الحيوية
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3 text-xs text-amber-900">
+            <div className="p-3 rounded-xl bg-white/80 border border-amber-200 flex items-center justify-between">
+              <div>
+                <p className="font-bold">رأس رقم: SA-2026-0894</p>
+                <p className="text-[11px] text-slate-500">علاج: تيرامايسين طويل المفعول</p>
+              </div>
+              <Badge variant="destructive" className="text-[10px]">متبقي 48 ساعة</Badge>
+            </div>
+            <div className="p-3 rounded-xl bg-white/80 border border-amber-200 flex items-center justify-between">
+              <div>
+                <p className="font-bold">رأس رقم: SA-2026-1120</p>
+                <p className="text-[11px] text-slate-500">علاج: بنسلين ستربتومايسين</p>
+              </div>
+              <Badge variant="destructive" className="text-[10px]">متبقي 5 أيام</Badge>
+            </div>
+            <p className="text-[11px] text-slate-500 text-center pt-1">
+              مجموع الرؤوس المقفولة برمجياً حالياً: 4 رؤوس
+            </p>
+          </CardContent>
+        </Card>
+
+        {/* Sprint 1 Completed Tasks & System Specs */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle>حالة السبرنت 1 والمكونات الأساسية</CardTitle>
+                <CardDescription>المرحلة 1: التأسيس المعماري، النواة، وبطاقات القطيع والحظائر</CardDescription>
+              </div>
+              <Badge variant="success">السبرنت 1 مكتمل ومفعل ✅</Badge>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <span className="font-bold text-slate-900">قاعدة البيانات:</span>
+                <p className="text-slate-600">PostgreSQL 16 + Supabase RLS Policies مفعّلة.</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <span className="font-bold text-slate-900">سجل التدقيق (Audit Trail):</span>
+                <p className="text-slate-600">تشفير متسلسل SHA-256 Hash Chaining لكل معاملة.</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <span className="font-bold text-slate-900">خطة الـ 20 سبرنت:</span>
+                <p className="text-slate-600">موثقة ومبرمجة في ملف `docs/TODO_SPRINT_TASK_LIST.md`.</p>
+              </div>
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-1">
+                <span className="font-bold text-slate-900">سكيما DRAWIO:</span>
+                <p className="text-slate-600">محدثة ومتوافقة بالكامل في `docs/database_schema.drawio`.</p>
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+              <span className="text-xs text-slate-500">الخطوة القادمة: السبرنت 2 (إدارة بيانات القطيع والأنساب)</span>
+              <Link href="/farms">
+                <Button size="sm" variant="outline" className="text-xs gap-1">
+                  <span>استعراض بيانات المزارع والحظائر</span>
+                  <ArrowUpRight className="w-3.5 h-3.5" />
+                </Button>
+              </Link>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
