@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import {
   Bell,
   Search,
@@ -12,9 +13,12 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import { QuickActionModal } from "@/components/field/quick-action-modal";
 
 export function Header() {
   const [isOnline] = useState(true);
+  const [isQuickActionOpen, setIsQuickActionOpen] = useState(false);
+  const [showNotificationToast, setShowNotificationToast] = useState(false);
 
   return (
     <header className="h-16 bg-white border-b border-slate-200/80 px-6 flex items-center justify-between sticky top-0 z-30 shadow-sm">
@@ -48,22 +52,53 @@ export function Header() {
         </div>
 
         {/* Withdrawal Lock Alert */}
-        <Badge variant="warning" className="hidden sm:inline-flex gap-1 py-1 px-3">
-          <ShieldCheck className="w-3 h-3 text-amber-700" />
-          <span>حارس التحريم: 4 رؤوس نشطة</span>
-        </Badge>
+        <Link href="/veterinary/withdrawal-guard">
+          <Badge variant="warning" className="hidden sm:inline-flex gap-1 py-1 px-3 cursor-pointer hover:bg-amber-200 transition-colors">
+            <ShieldCheck className="w-3 h-3 text-amber-700" />
+            <span>حارس التحريم: 4 رؤوس نشطة</span>
+          </Badge>
+        </Link>
 
         {/* Quick Action Button */}
-        <Button size="sm" className="gap-2 rounded-xl bg-farm-700 hover:bg-farm-800">
+        <Button 
+          size="sm" 
+          onClick={() => setIsQuickActionOpen(true)}
+          className="gap-2 rounded-xl bg-farm-700 hover:bg-farm-800 text-white shadow-sm hover:shadow active:scale-95 transition-all cursor-pointer"
+        >
           <PlusCircle className="w-4 h-4" />
           <span>إجراء ميداني سريع</span>
         </Button>
 
         {/* Notifications Bell */}
-        <button className="relative p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors">
+        <button 
+          onClick={() => setShowNotificationToast(!showNotificationToast)}
+          className="relative p-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-600 transition-colors cursor-pointer"
+        >
           <Bell className="w-4 h-4" />
-          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500" />
+          <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-red-500 animate-pulse" />
         </button>
+
+        {showNotificationToast && (
+          <div className="absolute left-6 top-16 bg-white border border-slate-200 shadow-xl rounded-2xl p-4 w-80 z-50 text-right animate-in fade-in slide-in-from-top-2">
+            <div className="flex items-center justify-between pb-2 border-b">
+              <span className="text-xs font-bold text-gray-900">التنبيهات التشغيلية الحية</span>
+              <button onClick={() => setShowNotificationToast(false)} className="text-[10px] text-gray-400 hover:text-gray-600">إغلاق</button>
+            </div>
+            <div className="space-y-2 mt-2 text-xs">
+              <div className="p-2 bg-amber-50 border border-amber-200 rounded-xl text-amber-900">
+                ⚠️ اقتراب موعد انتهاء تحريم دوائي لـ 4 رؤوس بعد 48 ساعة.
+              </div>
+              <div className="p-2 bg-purple-50 border border-purple-200 rounded-xl text-purple-900">
+                📊 جلسة توزين دورية مجدولة لعنبر التسمين A1 غداً.
+              </div>
+            </div>
+          </div>
+        )}
+
+        <QuickActionModal 
+          isOpen={isQuickActionOpen} 
+          onClose={() => setIsQuickActionOpen(false)} 
+        />
 
         {/* User Profile */}
         <div className="flex items-center gap-3 pr-2 border-r border-slate-200">
