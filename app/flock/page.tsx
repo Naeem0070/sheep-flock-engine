@@ -1,21 +1,50 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { mockAnimals, mockBreeds } from '@/lib/mock-data';
-import { Animal, AnimalSex, AnimalStatus } from '@/types/livestock';
+import { Animal, AnimalSex, AnimalStatus, Breed } from '@/types/livestock';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { createClient } from '@/lib/supabase/client';
 
 export default function FlockPage() {
+  const [animals, setAnimals] = useState<Animal[]>(mockAnimals);
+  const [breeds, setBreeds] = useState<Breed[]>(mockBreeds);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedSex, setSelectedSex] = useState<string>('ALL');
   const [selectedStatus, setSelectedStatus] = useState<string>('ALL');
   const [selectedBreed, setSelectedBreed] = useState<string>('ALL');
 
+  useEffect(() => {
+    async function fetchFlockFromDatabase() {
+      try {
+        const supabase = createClient();
+        const [animalsRes, breedsRes] = await Promise.all([
+          supabase.from('animals').select('*, breed:breeds(*), pen:pens(*), batch:batches(*)'),
+          supabase.from('breeds').select('*'),
+        ]);
+
+        if (animalsRes.data && animalsRes.data.length > 0) {
+          setAnimals(animalsRes.data as unknown as Animal[]);
+        }
+        if (breedsRes.data && breedsRes.data.length > 0) {
+          setBreeds(breedsRes.data as unknown as Breed[]);
+        }
+      } catch (err) {
+        console.error('Failed to fetch from database:', err);
+      } finally {
+        setIsLoading(false);
+      }
+    }
+
+    fetchFlockFromDatabase();
+  }, []);
+
   // Filter animals
-  const filteredAnimals = mockAnimals.filter((animal) => {
+  const filteredAnimals = animals.filter((animal) => {
     const matchesSearch =
       animal.tag_id.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (animal.rfid_code && animal.rfid_code.includes(searchTerm)) ||
@@ -28,11 +57,11 @@ export default function FlockPage() {
     return matchesSearch && matchesSex && matchesStatus && matchesBreed;
   });
 
-  const totalHeads = mockAnimals.length;
-  const totalRams = mockAnimals.filter((a) => a.sex === 'MALE' && a.status === 'ACTIVE').length;
-  const totalEwes = mockAnimals.filter((a) => a.sex === 'FEMALE' && a.status === 'ACTIVE').length;
-  const totalQuarantine = mockAnimals.filter((a) => a.is_quarantine || a.status === 'QUARANTINE').length;
-  const totalRestricted = mockAnimals.filter((a) => a.health_status === 'WITHDRAWAL_RESTRICTED').length;
+  const totalHeads = animals.length;
+  const totalRams = animals.filter((a) => a.sex === 'MALE' && a.status === 'ACTIVE').length;
+  const totalEwes = animals.filter((a) => a.sex === 'FEMALE' && a.status === 'ACTIVE').length;
+  const totalQuarantine = animals.filter((a) => a.is_quarantine || a.status === 'QUARANTINE').length;
+  const totalRestricted = animals.filter((a) => a.health_status === 'WITHDRAWAL_RESTRICTED').length;
 
   return (
     <div className="space-y-6">
@@ -141,7 +170,7 @@ export default function FlockPage() {
                 className="w-full text-xs p-2 border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
                 <option value="ALL">جميع السلالات</option>
-                {mockBreeds.map((b) => (
+                {breeds.map((b) => (
                   <option key={b.id} value={b.id}>
                     {b.name_ar}
                   </option>

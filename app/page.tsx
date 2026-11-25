@@ -1,4 +1,6 @@
-import React from "react";
+"use client";
+
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   Users,
@@ -19,9 +21,68 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { mockSummary, mockBarns } from "@/lib/mock-data";
 import { formatNumber } from "@/lib/utils";
+import { createClient } from "@/lib/supabase/client";
 
 export default function DashboardPage() {
-  const summary = mockSummary;
+  const [summary, setSummary] = useState(mockSummary);
+  const [barns, setBarns] = useState(mockBarns);
+  const [totalEwes, setTotalEwes] = useState(0);
+  const [totalRams, setTotalRams] = useState(0);
+  const [estimatedFeedKg, setEstimatedFeedKg] = useState(0);
+
+  useEffect(() => {
+    async function loadDashboard() {
+      try {
+        const supabase = createClient();
+        const [animalsRes, barnsRes, farmRes] = await Promise.all([
+          supabase.from("animals").select("id, sex, status, batch_id, current_weight_kg"),
+          supabase.from("barns").select("*, pens(*)"),
+          supabase.from("farms").select("*").limit(1).maybeSingle(),
+        ]);
+
+        const animals = (animalsRes.data as any[]) || [];
+        const dbBarns = (barnsRes.data as any[]) || [];
+        const dbFarm = farmRes.data;
+
+        if (animals.length > 0 || dbBarns.length > 0) {
+          const ewesCount = animals.filter((a) => a.sex === "FEMALE" && a.status === "ACTIVE").length;
+          const ramsCount = animals.filter((a) => a.sex === "MALE" && a.status === "ACTIVE").length;
+          setTotalEwes(ewesCount);
+          setTotalRams(ramsCount);
+          setEstimatedFeedKg(Math.round(ewesCount * 2.1 + ramsCount * 2.8));
+
+          const totalCapacity = dbBarns.reduce((acc, b) => acc + (b.max_capacity_heads || 0), 0) || 2000;
+          const totalOccupancy = animals.filter((a) => a.status === "ACTIVE").length;
+          const penCount = dbBarns.reduce((acc, b: any) => acc + (b.pens ? b.pens.length : 0), 0);
+
+          setSummary({
+            farm: (dbFarm as any) || mockSummary.farm,
+            barn_count: dbBarns.length,
+            pen_count: penCount,
+            total_capacity: totalCapacity,
+            total_occupancy: totalOccupancy,
+            occupancy_rate: totalCapacity > 0 ? Number(((totalOccupancy / totalCapacity) * 100).toFixed(1)) : 0,
+          });
+
+          setBarns(
+            dbBarns.map((b: any) => {
+              const pens = b.pens || [];
+              const occ = pens.reduce((acc: number, p: any) => acc + (p.current_occupancy || 0), 0);
+              return {
+                ...b,
+                pens,
+                total_occupancy: occ,
+                occupancy_rate: b.max_capacity_heads ? Number(((occ / b.max_capacity_heads) * 100).toFixed(1)) : 0,
+              };
+            })
+          );
+        }
+      } catch (err) {
+        console.error("Error fetching live data from Supabase:", err);
+      }
+    }
+    loadDashboard();
+  }, []);
 
   return (
     <div className="space-y-8 max-w-7xl mx-auto">
@@ -84,8 +145,8 @@ export default function DashboardPage() {
               </h3>
             </div>
             <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
-              <span>أمهات ولودة: 0 رأس</span>
-              <span>طليان تسمين: 0 رأس</span>
+              <span>أمهات ولودة: {formatNumber(totalEwes)} رأس</span>
+              <span>فحول تلقيح: {formatNumber(totalRams)} رأس</span>
             </div>
           </CardContent>
         </Card>
@@ -157,7 +218,7 @@ export default function DashboardPage() {
             <div className="mt-4">
               <p className="text-xs font-semibold text-slate-500">استهلاك العلف اليومي المقدر</p>
               <h3 className="text-3xl font-extrabold text-slate-900 mt-1">
-                0 <span className="text-sm font-normal text-slate-500">كجم/اليوم</span>
+                {formatNumber(estimatedFeedKg)} <span className="text-sm font-normal text-slate-500">كجم/اليوم</span>
               </h3>
             </div>
             <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-600">
@@ -181,7 +242,7 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {mockBarns.length === 0 ? (
+        {barns.length === 0 ? (
           <Card className="border-slate-200 p-8 text-center space-y-3">
             <Grid3X3 className="w-10 h-10 text-slate-300 mx-auto" />
             <h3 className="text-sm font-bold text-slate-800">لا توجد عنابر مضافة حالياً في المنظومة</h3>
@@ -196,7 +257,7 @@ export default function DashboardPage() {
           </Card>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
-            {mockBarns.map((barn) => {
+            {barns.map((barn: any) => {
               const isNearCapacity = barn.occupancy_rate >= 85;
               return (
                 <Card key={barn.id} className="border-slate-200 hover:border-farm-300">

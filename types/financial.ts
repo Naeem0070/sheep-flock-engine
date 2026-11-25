@@ -26,7 +26,7 @@ export interface ZakatEvaluation {
 }
 
 export interface SimulationProjection {
-  horizon_days: 360 | 720 | 1080;
+  horizon_days: number;
   scenario_name: string;
   starting_ewes: number;
   starting_rams: number;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   Grid3X3,
   Plus,
@@ -15,10 +15,38 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { mockBarns } from "@/lib/mock-data";
+import { BarnWithPens } from "@/types/farm";
+import { createClient } from "@/lib/supabase/client";
 
 export default function BarnsPage() {
-  const barns = mockBarns;
-  const [selectedBarnId, setSelectedBarnId] = useState<string>(barns[0]?.id || '');
+  const [barns, setBarns] = useState<BarnWithPens[]>(mockBarns);
+  const [selectedBarnId, setSelectedBarnId] = useState<string>("");
+
+  useEffect(() => {
+    async function fetchBarns() {
+      try {
+        const supabase = createClient();
+        const { data } = await supabase.from("barns").select("*, pens(*)");
+        if (data && data.length > 0) {
+          const formatted = data.map((b: any) => {
+            const pens = b.pens || [];
+            const occ = pens.reduce((acc: number, p: any) => acc + (p.current_occupancy || 0), 0);
+            return {
+              ...b,
+              pens,
+              total_occupancy: occ,
+              occupancy_rate: b.max_capacity_heads ? Number(((occ / b.max_capacity_heads) * 100).toFixed(1)) : 0,
+            };
+          });
+          setBarns(formatted);
+          setSelectedBarnId((prev) => prev || formatted[0]?.id || "");
+        }
+      } catch (err) {
+        console.error("Failed to load barns from DB:", err);
+      }
+    }
+    fetchBarns();
+  }, []);
 
   const selectedBarn = barns.find((b) => b.id === selectedBarnId) || barns[0];
 
