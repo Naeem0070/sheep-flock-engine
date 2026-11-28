@@ -111,6 +111,9 @@ export interface SimulationParameters {
   ewePurchasePrice?: number;    // سعر شراء النعجة التأسيسية بالدولار ($)
   ramPurchasePrice?: number;    // سعر شراء الفحل/الكبش التأسيسي بالدولار ($)
   initialWorkingCapital?: number; // سيولة نقدية احتياطية أولية للتشغيل ($)
+  landPurchaseCost?: number;      // تكلفة شراء الأرض ($)
+  vehiclesMachineryCost?: number; // تكلفة شراء سيارات وآليات ($)
+  monthlyLaborCost?: number;      // تكلفة العمالة الشهرية ($)
 }
 
 export interface MonthlyFlockProgress {
@@ -236,8 +239,13 @@ export interface MultiYearSimulationResult {
   ewePurchasePrice: number;
   ramPurchasePrice: number;
   initialLivestockCapital: number;
+  landPurchaseCost: number;
+  vehiclesMachineryCost: number;
+  initialFixedAssetsCapital: number;
   initialWorkingCapital: number;
   totalInitialCapital: number;
+  monthlyLaborCost: number;
+  totalLaborCosts: number;
   currentBiologicalCapital: number;
   biologicalCapitalBreakdown: {
     matureEwesValue: number;
@@ -263,9 +271,12 @@ export function simulateHerdLifecycle(params: SimulationParameters): MultiYearSi
   // Founding Animal Pricing & Initial Capital
   const ewePurchasePrice = params.ewePurchasePrice ?? 300;
   const ramPurchasePrice = params.ramPurchasePrice ?? 600;
-  const initialWorkingCapital = params.initialWorkingCapital ?? 0;
+  const initialWorkingCapital = Math.max(0, params.initialWorkingCapital ?? 0);
+  const landPurchaseCost = Math.max(0, params.landPurchaseCost ?? 0);
+  const vehiclesMachineryCost = Math.max(0, params.vehiclesMachineryCost ?? 0);
+  const initialFixedAssetsCapital = landPurchaseCost + vehiclesMachineryCost;
   const initialLivestockCapital = (params.startingEwes * ewePurchasePrice) + (params.startingRams * ramPurchasePrice);
-  const totalInitialCapital = initialLivestockCapital + initialWorkingCapital;
+  const totalInitialCapital = initialLivestockCapital + initialFixedAssetsCapital + initialWorkingCapital;
 
   const enableEwesCap = Boolean(params.enableEwesCap);
   const maxEwesCap = params.maxEwesCap && params.maxEwesCap > 0 ? params.maxEwesCap : 1000;
@@ -542,7 +553,14 @@ export function simulateHerdLifecycle(params: SimulationParameters): MultiYearSi
 
   const avgFlockSize = (params.startingEwes + endMatureEwes) / 2 + (params.startingRams + endBreedingRams) / 2;
   const vetMedCosts = Math.round(avgFlockSize * 8 * years + totalLambsSold * 3.5);
-  const laborCosts = Math.round(avgFlockSize * 18 * years);
+  const hasDynamicMonthlyLabor = params.monthlyLaborCost !== undefined;
+  const effectiveMonthlyLabor = Math.max(0, params.monthlyLaborCost ?? Math.round((avgFlockSize * 18) / 12));
+  const laborCosts = hasDynamicMonthlyLabor
+    ? Math.round(effectiveMonthlyLabor * horizonMonths)
+    : Math.round(avgFlockSize * 18 * years);
+  const resolvedMonthlyLaborCost = hasDynamicMonthlyLabor
+    ? effectiveMonthlyLabor
+    : Math.round(laborCosts / Math.max(1, horizonMonths));
   const waterEnergyCosts = Math.round(avgFlockSize * 7 * years);
   const maintenanceOverheadCosts = Math.round(avgFlockSize * 9 * years);
 
@@ -665,7 +683,7 @@ export function simulateHerdLifecycle(params: SimulationParameters): MultiYearSi
       ((mFatteningMales + mFatteningFemales) * Math.round(params.sellingWeightKg * 0.85 * params.pricePerKgLive)) +
       (mSuckling * Math.round(ewePurchasePrice * 0.25));
 
-    const totalProjectValThisMonth = bioCapThisMonth + cumNetProfit;
+    const totalProjectValThisMonth = bioCapThisMonth + initialFixedAssetsCapital + cumNetProfit;
 
     const mIsCap = Boolean(enableEwesCap && mEwes >= maxEwesCap);
     if (mIsCap && (!capReachedMonth || m === capReachedMonth)) {
@@ -748,7 +766,9 @@ export function simulateHerdLifecycle(params: SimulationParameters): MultiYearSi
     {
       id: 'labor',
       category: 'العمالة وإدارة الحظائر الميدانية (Labor & Operations)',
-      description: 'رواتب الرعاة الميدانيين، أخصائي التغذية، فنيي التلقيح والولادات والمتابعة اليومية',
+      description: hasDynamicMonthlyLabor
+        ? `رواتب الرعاة والعمالة الميدانية بمعدل $${effectiveMonthlyLabor.toLocaleString()} شهرياً × ${horizonMonths} شهر`
+        : 'رواتب الرعاة الميدانيين، أخصائي التغذية، فنيي التلقيح والولادات والمتابعة اليومية',
       amount: laborCosts,
       percentage: totalOperatingCosts > 0 ? Number(((laborCosts / totalOperatingCosts) * 100).toFixed(1)) : 0,
     },
@@ -876,7 +896,7 @@ export function simulateHerdLifecycle(params: SimulationParameters): MultiYearSi
   const capitalGrowthPercentage = initialLivestockCapital > 0
     ? Number(((netCapitalGain / initialLivestockCapital) * 100).toFixed(1))
     : 0;
-  const totalEnterpriseValue = currentBiologicalCapital + netProfit;
+  const totalEnterpriseValue = currentBiologicalCapital + initialFixedAssetsCapital + netProfit;
 
   return {
     horizonDays,
@@ -909,8 +929,13 @@ export function simulateHerdLifecycle(params: SimulationParameters): MultiYearSi
     ewePurchasePrice,
     ramPurchasePrice,
     initialLivestockCapital,
+    landPurchaseCost,
+    vehiclesMachineryCost,
+    initialFixedAssetsCapital,
     initialWorkingCapital,
     totalInitialCapital,
+    monthlyLaborCost: resolvedMonthlyLaborCost,
+    totalLaborCosts: laborCosts,
     currentBiologicalCapital,
     biologicalCapitalBreakdown: {
       matureEwesValue,

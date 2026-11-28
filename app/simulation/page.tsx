@@ -69,10 +69,13 @@ export default function SimulationAndGoLivePage() {
   const [breedingStrategy, setBreedingStrategy] = useState<BreedingStrategy>('RETAIN_HALF_FEMALES');
   const [customFemaleRetentionPct, setCustomFemaleRetentionPct] = useState<number>(50);
 
-  // Founding Livestock Pricing & Capital Parameters in USD ($)
+  // Founding Livestock Pricing & Dynamic Capital/Operating Costs in USD ($)
   const [ewePurchasePrice, setEwePurchasePrice] = useState<number>(300); // سعر شراء النعجة التأسيسية
   const [ramPurchasePrice, setRamPurchasePrice] = useState<number>(600); // سعر شراء الكبش/الفحل التأسيسي
   const [initialWorkingCapital, setInitialWorkingCapital] = useState<number>(10000); // احتياطي سيولة تشغيلية
+  const [landPurchaseCost, setLandPurchaseCost] = useState<number>(50000); // تكلفة شراء الأرض
+  const [vehiclesMachineryCost, setVehiclesMachineryCost] = useState<number>(25000); // تكلفة شراء سيارات وآليات
+  const [monthlyLaborCost, setMonthlyLaborCost] = useState<number>(1500); // تكلفة العمالة الشهرية
 
   // Financial Chart View Controls
   const [chartViewMode, setChartViewMode] = useState<'cumulative' | 'monthly'>('cumulative');
@@ -150,6 +153,9 @@ export default function SimulationAndGoLivePage() {
     ewePurchasePrice,
     ramPurchasePrice,
     initialWorkingCapital,
+    landPurchaseCost,
+    vehiclesMachineryCost,
+    monthlyLaborCost,
   });
 
   // Per-Category Interactive Audit Variances for all 6 Categories + Rams
@@ -824,6 +830,14 @@ export default function SimulationAndGoLivePage() {
                 <strong className="text-emerald-400">${simulationResult.initialLivestockCapital.toLocaleString()}</strong>
               </div>
               <div className="flex justify-between">
+                <span>شراء الأرض:</span>
+                <strong className="text-amber-300">${simulationResult.landPurchaseCost.toLocaleString()}</strong>
+              </div>
+              <div className="flex justify-between">
+                <span>شراء السيارات والآليات:</span>
+                <strong className="text-sky-300">${simulationResult.vehiclesMachineryCost.toLocaleString()}</strong>
+              </div>
+              <div className="flex justify-between">
                 <span>احتياطي السيولة التشغيلية:</span>
                 <strong className="text-purple-300">${simulationResult.initialWorkingCapital.toLocaleString()}</strong>
               </div>
@@ -870,18 +884,18 @@ export default function SimulationAndGoLivePage() {
                 </strong>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-300">الأصول الحية + صافي الأرباح:</span>
+                <span className="text-slate-300">الأصول الحية + الأصول الثابتة + صافي الأرباح:</span>
                 <strong className="text-emerald-400">نمو مؤسسي مستدام</strong>
               </div>
             </div>
           </div>
         </div>
 
-        {/* Founding Animal Price Controls */}
+        {/* Founding Animal Price & Dynamic Costs Controls */}
         <div className="bg-gray-50 border border-gray-200 p-5 rounded-2xl space-y-4">
           <div className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
             <Sliders className="w-4 h-4 text-purple-600" />
-            <span>التحكم بأسعار شراء قطيع التأسيس والسيولة الاحتياطية:</span>
+            <span>التحكم بأسعار شراء قطيع التأسيس، الأصول الثابتة، والتكاليف الديناميكية:</span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -981,6 +995,132 @@ export default function SimulationAndGoLivePage() {
                     className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${
                       initialWorkingCapital === preset
                         ? 'bg-purple-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    ${preset.toLocaleString()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Control 4: Land Purchase Cost */}
+            <div className="bg-white p-4 rounded-xl border border-amber-200 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-gray-800">تكلفة شراء الأرض:</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1000}
+                  value={landPurchaseCost}
+                  onChange={(e) => setLandPurchaseCost(Math.max(0, Number(e.target.value) || 0))}
+                  className="w-28 px-2 py-0.5 text-left text-sm font-black text-amber-700 font-mono border border-amber-200 rounded-md focus:ring-2 focus:ring-amber-500 outline-none"
+                />
+              </div>
+              <p className="text-[10px] text-gray-500">
+                أصل ثابت تأسيسي يُضاف لرأس المال الابتدائي (<strong className="text-gray-900 font-mono">${landPurchaseCost.toLocaleString()}</strong>)
+              </p>
+              <input
+                type="range"
+                min="0"
+                max="300000"
+                step="5000"
+                value={Math.min(300000, landPurchaseCost)}
+                onChange={(e) => setLandPurchaseCost(Number(e.target.value))}
+                className="w-full accent-amber-600 cursor-pointer"
+              />
+              <div className="flex items-center gap-1 flex-wrap pt-1">
+                {[0, 25000, 50000, 100000, 200000].map((preset) => (
+                  <button
+                    key={preset}
+                    onClick={() => setLandPurchaseCost(preset)}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${
+                      landPurchaseCost === preset
+                        ? 'bg-amber-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    ${preset.toLocaleString()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Control 5: Vehicles & Machinery Purchase Cost */}
+            <div className="bg-white p-4 rounded-xl border border-sky-200 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-gray-800">تكلفة شراء سيارات وآليات:</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1000}
+                  value={vehiclesMachineryCost}
+                  onChange={(e) => setVehiclesMachineryCost(Math.max(0, Number(e.target.value) || 0))}
+                  className="w-28 px-2 py-0.5 text-left text-sm font-black text-sky-700 font-mono border border-sky-200 rounded-md focus:ring-2 focus:ring-sky-500 outline-none"
+                />
+              </div>
+              <p className="text-[10px] text-gray-500">
+                سيارات النقل، الجرارات، الخلاطات والمعدات (<strong className="text-gray-900 font-mono">${vehiclesMachineryCost.toLocaleString()}</strong>)
+              </p>
+              <input
+                type="range"
+                min="0"
+                max="150000"
+                step="2500"
+                value={Math.min(150000, vehiclesMachineryCost)}
+                onChange={(e) => setVehiclesMachineryCost(Number(e.target.value))}
+                className="w-full accent-sky-600 cursor-pointer"
+              />
+              <div className="flex items-center gap-1 flex-wrap pt-1">
+                {[0, 15000, 25000, 40000, 75000].map((preset) => (
+                  <button
+                    key={preset}
+                    onClick={() => setVehiclesMachineryCost(preset)}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${
+                      vehiclesMachineryCost === preset
+                        ? 'bg-sky-600 text-white'
+                        : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    }`}
+                  >
+                    ${preset.toLocaleString()}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Control 6: Monthly Labor Cost */}
+            <div className="bg-white p-4 rounded-xl border border-rose-200 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-gray-800">تكلفة العمالة الشهرية:</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={100}
+                  value={monthlyLaborCost}
+                  onChange={(e) => setMonthlyLaborCost(Math.max(0, Number(e.target.value) || 0))}
+                  className="w-28 px-2 py-0.5 text-left text-sm font-black text-rose-700 font-mono border border-rose-200 rounded-md focus:ring-2 focus:ring-rose-500 outline-none"
+                />
+              </div>
+              <p className="text-[10px] text-gray-500">
+                إجمالي {horizonMonths} شهر = <strong className="text-gray-900 font-mono">${simulationResult.totalLaborCosts.toLocaleString()}</strong> (تُضاف للتكاليف التشغيلية)
+              </p>
+              <input
+                type="range"
+                min="0"
+                max="15000"
+                step="100"
+                value={Math.min(15000, monthlyLaborCost)}
+                onChange={(e) => setMonthlyLaborCost(Number(e.target.value))}
+                className="w-full accent-rose-600 cursor-pointer"
+              />
+              <div className="flex items-center gap-1 flex-wrap pt-1">
+                {[0, 800, 1500, 2500, 4000, 6000].map((preset) => (
+                  <button
+                    key={preset}
+                    onClick={() => setMonthlyLaborCost(preset)}
+                    className={`px-2 py-0.5 rounded text-[10px] font-bold transition-all ${
+                      monthlyLaborCost === preset
+                        ? 'bg-rose-600 text-white'
                         : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                   >
